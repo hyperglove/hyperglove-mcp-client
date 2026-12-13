@@ -3,11 +3,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import { spawn } from "node:child_process";
+import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BIN_PATH = path.resolve(__dirname, "../bin/hyperglove-mcp-stdio.mjs");
+const ROOT_DIR = path.resolve(__dirname, "..");
+const BIN_PATH = path.resolve(ROOT_DIR, "bin/hyperglove-mcp-stdio.mjs");
 
 function runCli({ args = [], env = {}, stdinLines = [], timeoutMs = 5000 } = {}) {
   return new Promise((resolve, reject) => {
@@ -300,5 +302,136 @@ test("upstream timeout returns -32000 Upstream error without hanging", async () 
     assert.match(out.error.message, /^Upstream error:/);
   } finally {
     await mock.close();
+  }
+});
+
+test("short CLI flags -v and -h print version/usage and exit 0", async () => {
+  const ver = await runCli({ args: ["-v"] });
+  assert.equal(ver.code, 0);
+  assert.equal(ver.stdout.trim(), "@hyperglove/mcp 1.2.1");
+  assert.equal(ver.stderr, "");
+
+  const help = await runCli({ args: ["-h"] });
+  assert.equal(help.code, 0);
+  assert.match(help.stdout, /Usage: hyperglove-mcp/);
+  assert.equal(help.stderr, "");
+});
+
+test("HYPERGLOVE_* env vars take precedence over HG_* aliases and MCP_PROTOCOL_VERSION overrides header", async () => {
+  const mockPrimary = await startMockServer((req, res, body) => {
+    const rpc = JSON.parse(body);
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify({ jsonrpc: "2.0", id: rpc.id, result: { server: "primary" } }));
+  });
+  const mockFallback = await startMockServer((req, res, body) => {
+    const rpc = JSON.parse(body);
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify({ jsonrpc: "2.0", id: rpc.id, result: { server: "fallback" } }));
+  });
+
+  try {
+    const primaryToken = "primary-precedence-token";
+    const fallbackToken = "fallback-ignored-token";
+    const res = await runCli({
+      env: {
+        HYPERGLOVE_MCP_URL: mockPrimary.url,
+        HG_MCP_URL: mockFallback.url,
+        HYPERGLOVE_ORG_TOKEN: primaryToken,
+        HG_ORG_TOKEN: fallbackToken,
+        MCP_PROTOCOL_VERSION: "2025-06-18",
+      },
+      stdinLines: ["", "   ", JSON.stringify({ jsonrpc: "2.0", id: 11, method: "ping" })],
+    });
+    assert.equal(res.code, 0);
+    assert.equal(res.stderr, "");
+    const out = JSON.parse(res.stdout.trim());
+    assert.equal(out.id, 11);
+    assert.equal(out.result.server, "primary");
+
+    assert.equal(mockPrimary.requests.length, 1);
+    assert.equal(mockFallback.requests.length, 0);
+    assert.equal(mockPrimary.requests[0].headers.authorization, ["Bearer", primaryToken].join(" "));
+    assert.equal(mockPrimary.requests[0].headers["mcp-protocol-version"], "2025-06-18");
+  } finally {
+    await mockPrimary.close();
+    await mockFallback.close();
+  }
+});
+
+test("invalid MCP_TIMEOUT_MS and CRLF MCP_PROTOCOL_VERSION fail closed with exit 1", async () => {
+  for (const badTimeout of ["0", "49", "300001", "100.5", "not-a-number"]) {
+    const res = await runCli({ env: { MCP_TIMEOUT_MS: badTimeout } });
+    assert.equal(res.code, 1, `expected exit 1 for MCP_TIMEOUT_MS=${badTimeout}`);
+    assert.match(res.stderr, /must be an integer between 50 and 300000 ms/);
+  }
+
+  const badProto = await runCli({ env: { MCP_PROTOCOL_VERSION: "2025-03-26\r\nX-Inject: 1" } });
+  assert.equal(badProto.code, 1);
+  assert.match(badProto.stderr, /control characters or CRLF forbidden/);
+});
+
+test("upstream non-JSON-RPC 200 payload and unreachable endpoint return -32000 errors cleanly", async () => {
+  const mock = await startMockServer((req, res) => {
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify({ hello: "not-jsonrpc" }));
+  });
+  let deadUrl;
+  try {
+    const nonRpc = await runCli({
+      env: { HG_MCP_URL: mock.url },
+      stdinLines: [JSON.stringify({ jsonrpc: "2.0", id: 5, method: "ping" })],
+    });
+    assert.equal(nonRpc.code, 0);
+    const parsed = JSON.parse(nonRpc.stdout.trim());
+    assert.equal(parsed.id, 5);
+    assert.equal(parsed.error.code, -32000);
+    assert.equal(parsed.error.message, "Upstream HTTP 200");
+    deadUrl = mock.url;
+  } finally {
+    await mock.close();
+  }
+
+  // After closing the mock server, requests to the closed loopback port fail gracefully.
+  const connErr = await runCli({
+    env: { HG_MCP_URL: deadUrl, MCP_TIMEOUT_MS: "1000" },
+    stdinLines: [JSON.stringify({ jsonrpc: "2.0", id: 6, method: "ping" })],
+  });
+  assert.equal(connErr.code, 0);
+  const parsedErr = JSON.parse(connErr.stdout.trim());
+  assert.equal(parsedErr.id, 6);
+  assert.equal(parsedErr.error.code, -32000);
+  assert.match(parsedErr.error.message, /^Upstream error:/);
+});
+
+test("example MCP JSON configs are valid and reference npx client and remote endpoint", () => {
+  const configChecks = [
+    { rel: "examples/claude-code-mcp.json", expectRemote: true },
+    { rel: "examples/cursor-mcp.json", expectRemote: true },
+    { rel: "examples/claude-code/.mcp.json", expectRemote: false },
+  ];
+  const orgTokenRe = new RegExp("\\b" + "hg" + "_org_[A-Za-z0-9_-]{4,}");
+
+  for (const { rel, expectRemote } of configChecks) {
+    const raw = fs.readFileSync(path.join(ROOT_DIR, rel), "utf8");
+    const parsed = JSON.parse(raw);
+    assert.ok(parsed && typeof parsed === "object", `${rel}: root must be object`);
+    const servers = parsed.mcpServers;
+    assert.ok(servers && typeof servers === "object", `${rel}: missing mcpServers`);
+
+    const stdioCfg = servers.hyperglove;
+    assert.equal(stdioCfg.command, "npx", `${rel}: stdio command must be npx`);
+    assert.deepEqual(
+      stdioCfg.args,
+      ["-y", "github:hyperglove/hyperglove-mcp-client"],
+      `${rel}: stdio args must invoke github:hyperglove/hyperglove-mcp-client`
+    );
+
+    if (expectRemote) {
+      const remoteCfg = servers["hyperglove-remote"];
+      assert.ok(remoteCfg, `${rel}: missing hyperglove-remote entry`);
+      assert.equal(remoteCfg.url, "https://mcp.hyperglove.ai/mcp");
+    }
+
+    assert.doesNotMatch(raw, orgTokenRe);
   }
 });

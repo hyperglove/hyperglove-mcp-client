@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "hyperglove": {
+      "command": "npx",
+      "args": ["-y", "github:hyperglove/hyperglove-mcp-client"],
+      "env": {
+        "HG_ORG_TOKEN": "<YOUR_HG_ORG_TOKEN>"
+      }
+    },
+    "hyperglove-remote": {
+      "url": "https://mcp.hyperglove.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer <YOUR_HG_ORG_TOKEN>"
+      }
+    }
+  }
+}

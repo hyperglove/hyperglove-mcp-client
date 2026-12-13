@@ -9,6 +9,13 @@ Connects Claude Code, Cursor, Codex CLI, Windsurf, Cline, and any stdio MCP host
 - **Optional organization auth** — set `HG_ORG_TOKEN` to authenticate org-scoped PR verdict, onboarding, billing, and telemetry tools via RFC 6750 `Authorization: Bearer`.
 - **Official MCP Registry:** `ai.hyperglove/mcp`
 
+## Explore & Evaluate Hyperglove
+
+- **14-Day Free Org Evaluation (no credit card):** [Start an org evaluation](https://console.hyperglove.ai/login?intent=eval) — includes **14 days**, **500 standard compute minutes**, and **1 repository**, with a **hard pause at 100%** (no surprise overages; no permanent free tier).
+- **Interactive Demo:** [Try the live Hyperglove interactive demo](https://hyperglove.ai/en/demo/)
+- **Engineering Benchmarks & Case Studies:** [View certified benchmarks & methodology](https://hyperglove.ai/en/engineering/)
+- **GitHub Action & Offline Verifier:** [hyperglove/hyperglove-action](https://github.com/hyperglove/hyperglove-action) — zero-dependency GitHub Action for PR verdict checks, sticky comments, and offline webhook/billing receipt verification.
+
 ## Glama MCP Server
 
 [![hyperglove/hyperglove-mcp-client MCP server](https://glama.ai/mcp/servers/hyperglove/hyperglove-mcp-client/badges/score.svg)](https://glama.ai/mcp/servers/hyperglove/hyperglove-mcp-client)
@@ -33,7 +40,7 @@ Add directly via Streamable HTTP:
 claude mcp add --transport http hyperglove https://mcp.hyperglove.ai/mcp
 ```
 
-Or add via stdio using `.mcp.json` (see [`examples/claude-code/`](./examples/claude-code/) for a full `.mcp.json` and `CLAUDE.md` workflow snippet):
+Or copy [`examples/claude-code-mcp.json`](./examples/claude-code-mcp.json) (includes both `npx` stdio and direct remote HTTP configs) or see [`examples/claude-code/`](./examples/claude-code/) for a project `.mcp.json` and `CLAUDE.md` workflow snippet:
 
 ```json
 {
@@ -51,7 +58,7 @@ Or add via stdio using `.mcp.json` (see [`examples/claude-code/`](./examples/cla
 
 ### Cursor
 
-Add to `.cursor/mcp.json` or `~/.cursor/mcp.json`:
+Copy [`examples/cursor-mcp.json`](./examples/cursor-mcp.json) (includes both `npx` stdio and direct remote `https://mcp.hyperglove.ai/mcp` configs) into `.cursor/mcp.json` or `~/.cursor/mcp.json`:
 
 ```json
 {
