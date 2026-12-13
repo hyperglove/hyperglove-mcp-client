@@ -1,0 +1,133 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run offline unit tests
+        run: npm test
+
+      - name: Enforce thin-client file, extension, dependency, and line-count ceilings
+        run: |
+          node -e '
+          const fs = require("node:fs");
+          const path = require("node:path");
+
+          const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+          if (pkg.license !== "MIT") throw new Error("package.json license must be MIT");
+          if (pkg.dependencies && Object.keys(pkg.dependencies).length > 0) {
+            throw new Error("Zero runtime dependencies required");
+          }
+
+          const bridgeLines = fs.readFileSync("bin/hyperglove-mcp-stdio.mjs", "utf8").split("\n").length;
+          if (bridgeLines > 300) {
+            throw new Error(`bin/hyperglove-mcp-stdio.mjs exceeds 300 lines (${bridgeLines})`);
+          }
+
+          const forbiddenExts = new Set([".py", ".go", ".rs", ".sql", ".sh", ".env", ".pem", ".key"]);
+          const forbiddenNames = new Set(["worker.js"]);
+          const files = [];
+          function walk(dir) {
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              if (entry.name === ".git") continue;
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) walk(full);
+              else files.push(full);
+            }
+          }
+          walk(".");
+          if (files.length > 25) throw new Error(`File count ceiling exceeded: ${files.length}`);
+          for (const f of files) {
+            const base = path.basename(f);
+            const ext = path.extname(f).toLowerCase();
+            if (forbiddenExts.has(ext) || forbiddenNames.has(base)) {
+              throw new Error(`Forbidden file in thin client repo: ${f}`);
+            }
+          }
+          console.log(`Scope check passed: ${files.length} files, bridge=${bridgeLines} lines, 0 deps`);
+          '
+
+      - name: Zero-moat, zero-secret, and URL host allowlist guard
+        run: |
+          node -e '
+          const fs = require("node:fs");
+          const path = require("node:path");
+
+          const secretPatterns = [
+            new RegExp("\\bhg" + "_org_[A-Za-z0-9_-]{4,}"),
+            new RegExp("\\b(?:gh" + "p|gh" + "o|gh" + "s|github_" + "pat)_[A-Za-z0-9_]{8,}"),
+            new RegExp("\\bsk" + "-[A-Za-z0-9]{16,}"),
+            new RegExp("-----BE" + "GIN [A-Z0-9 ]*PRIVATE KEY-----"),
+            new RegExp("(?:^|[\\s\"'\''`(=])/(?:s" + "rv|ho" + "me)/[A-Za-z0-9._/-]+"),
+            /\b(?:10\.\d{1,3}|169\.254|172\.(?:1[6-9]|2\d|3[01])|192\.168|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.\d{1,3}\.\d{1,3}\b/,
+          ];
+          const allowedHosts = new Set([
+            "mcp.hyperglove.ai",
+            "hyperglove.ai",
+            "console.hyperglove.ai",
+            "glama.ai",
+            "github.com",
+            "raw.githubusercontent.com",
+            "registry.npmjs.org",
+            "modelcontextprotocol.io",
+            "static.modelcontextprotocol.io",
+          ]);
+          const urlRe = /https?:\/\/(?:[^\s"'`@\/]+@)?([A-Za-z0-9.-]+)/g;
+
+          function walk(dir, acc = []) {
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              if (entry.name === ".git") continue;
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) walk(full, acc);
+              else acc.push(full);
+            }
+            return acc;
+          }
+
+          for (const f of walk(".")) {
+            if (f.endsWith(".png")) continue;
+            const text = fs.readFileSync(f, "utf8");
+            for (const re of secretPatterns) {
+              if (re.test(text)) throw new Error(`Forbidden secret/path/IP pattern ${re} matched in ${f}`);
+            }
+            for (const m of text.matchAll(urlRe)) {
+              const host = m[1].toLowerCase();
+              if (host === "127.0.0.1" || host === "localhost") continue;
+              if (!allowedHosts.has(host)) {
+                throw new Error(`Unapproved external URL host "${host}" in ${f}`);
+              }
+            }
+          }
+          console.log("Zero-moat, zero-secret & URL allowlist check passed.");
+          '
+
+      - name: Docker build and live stdio initialize + tools/list smoke test
+        run: |
+          docker build -t hyperglove-mcp-client:ci .
+          printf '%s\n%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"ci-smoke","version":"1.0"}}}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
+          | docker run --rm -i hyperglove-mcp-client:ci \
+          | node -e '
+            const fs = require("node:fs");
+            const lines = fs.readFileSync(0, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+            if (lines.length !== 2) throw new Error(`Expected 2 JSON-RPC responses, got ${lines.length}`);
+            if (!lines[0].result?.protocolVersion) throw new Error("Missing protocolVersion in initialize");
+            const tools = lines[1].result?.tools || [];
+            if (tools.length < 10) throw new Error(`Expected >=10 tools, got ${tools.length}`);
+            console.log(`Docker smoke passed: protocol=${lines[0].result.protocolVersion}, tools=${tools.length}`);
+          '

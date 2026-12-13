@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "hyperglove": {
+      "command": "npx",
+      "args": ["-y", "@hyperglove/mcp"],
+      "env": {
+        "HG_ORG_TOKEN": "${HG_ORG_TOKEN}"
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "name": "@hyperglove/mcp",
+  "version": "1.2.1",
+  "description": "Zero-dependency MIT stdio-to-Streamable-HTTP MCP client bridge for Hyperglove (https://mcp.hyperglove.ai/mcp).",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "hyperglove-mcp": "./bin/hyperglove-mcp-stdio.mjs"
+  },
+  "files": [
+    "bin/hyperglove-mcp-stdio.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test tests/bridge.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hyperglove/hyperglove-mcp-client.git"
+  },
+  "homepage": "https://hyperglove.ai/en/agents/",
+  "bugs": {
+    "url": "https://github.com/hyperglove/hyperglove-mcp-client/issues",
+    "email": "support@hyperglove.ai"
+  },
+  "author": "SmoothRevenue LLC <support@hyperglove.ai> (https://hyperglove.ai)",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "hyperglove",
+    "merge-queue",
+    "ci",
+    "coding-agents",
+    "claude-code",
+    "stdio",
+    "streamable-http"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
