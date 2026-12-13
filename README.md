@@ -40,7 +40,7 @@ Or add via stdio using `.mcp.json` (see [`examples/claude-code/`](./examples/cla
   "mcpServers": {
     "hyperglove": {
       "command": "npx",
-      "args": ["-y", "@hyperglove/mcp"],
+      "args": ["-y", "github:hyperglove/hyperglove-mcp-client"],
       "env": {
         "HG_ORG_TOKEN": "${HG_ORG_TOKEN}"
       }
@@ -58,7 +58,7 @@ Add to `.cursor/mcp.json` or `~/.cursor/mcp.json`:
   "mcpServers": {
     "hyperglove": {
       "command": "npx",
-      "args": ["-y", "@hyperglove/mcp"],
+      "args": ["-y", "github:hyperglove/hyperglove-mcp-client"],
       "env": {
         "HG_ORG_TOKEN": "<YOUR_HG_ORG_TOKEN>"
       }
@@ -74,7 +74,7 @@ Add to `~/.codex/config.toml`:
 ```toml
 [mcp_servers.hyperglove]
 command = "npx"
-args = ["-y", "@hyperglove/mcp"]
+args = ["-y", "github:hyperglove/hyperglove-mcp-client"]
 
 [mcp_servers.hyperglove.env]
 HG_ORG_TOKEN = "<YOUR_HG_ORG_TOKEN>"
@@ -89,7 +89,7 @@ Add to `~/.codeium/windsurf/mcp_config.json`:
   "mcpServers": {
     "hyperglove": {
       "command": "npx",
-      "args": ["-y", "@hyperglove/mcp"],
+      "args": ["-y", "github:hyperglove/hyperglove-mcp-client"],
       "env": {
         "HG_ORG_TOKEN": "<YOUR_HG_ORG_TOKEN>"
       }
@@ -107,7 +107,7 @@ Add to `cline_mcp_settings.json` (or follow [`llms-install.md`](./llms-install.m
   "mcpServers": {
     "hyperglove": {
       "command": "npx",
-      "args": ["-y", "@hyperglove/mcp"],
+      "args": ["-y", "github:hyperglove/hyperglove-mcp-client"],
       "env": {
         "HG_ORG_TOKEN": "<YOUR_HG_ORG_TOKEN>"
       },
@@ -126,8 +126,8 @@ Add to `cline_mcp_settings.json` (or follow [`llms-install.md`](./llms-install.m
 ### CLI Verification
 
 ```bash
-npx -y @hyperglove/mcp --version
-npx -y @hyperglove/mcp --help
+npx -y github:hyperglove/hyperglove-mcp-client --version
+npx -y github:hyperglove/hyperglove-mcp-client --help
 ```
 
 ## Available Tools (12)

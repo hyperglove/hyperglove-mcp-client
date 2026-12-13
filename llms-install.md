@@ -28,7 +28,7 @@ Add the `hyperglove` entry to Cline's MCP settings file (`cline_mcp_settings.jso
   "mcpServers": {
     "hyperglove": {
       "command": "npx",
-      "args": ["-y", "@hyperglove/mcp"],
+      "args": ["-y", "github:hyperglove/hyperglove-mcp-client"],
       "disabled": false,
       "autoApprove": [
         "get_agent_quickstart",
@@ -48,7 +48,7 @@ Add the `hyperglove` entry to Cline's MCP settings file (`cline_mcp_settings.jso
   "mcpServers": {
     "hyperglove": {
       "command": "npx",
-      "args": ["-y", "@hyperglove/mcp"],
+      "args": ["-y", "github:hyperglove/hyperglove-mcp-client"],
       "env": {
         "HG_ORG_TOKEN": "<USER_PROVIDED_HG_ORG_TOKEN>"
       },

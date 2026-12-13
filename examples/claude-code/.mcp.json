@@ -2,7 +2,7 @@
   "mcpServers": {
     "hyperglove": {
       "command": "npx",
-      "args": ["-y", "@hyperglove/mcp"],
+      "args": ["-y", "github:hyperglove/hyperglove-mcp-client"],
       "env": {
         "HG_ORG_TOKEN": "${HG_ORG_TOKEN}"
       }
