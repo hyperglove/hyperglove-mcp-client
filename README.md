@@ -1,11 +1,13 @@
 # Hyperglove MCP Client (`@hyperglove/mcp`)
 
+[![mcptry](https://mcptry.com/badge/ai.hyperglove/mcp)](https://mcptry.com/servers/ai.hyperglove/mcp)
+
 Zero-dependency MIT stdio-to-Streamable-HTTP MCP client bridge for [Hyperglove](https://hyperglove.ai/en/agents/) (`https://mcp.hyperglove.ai/mcp`).
 
 Connects Claude Code, Cursor, Codex CLI, Windsurf, Cline, and any stdio MCP host to Hyperglove's remote MCP server for pre-merge GitHub PR verification verdicts, anti-tamper test checks, merge queue subscriptions, and public quickstart/benchmark tools.
 
 - **Zero runtime dependencies** — uses Node.js >= 20 built-in `fetch` and `node:readline` only.
-- **Unauthenticated discovery** — `initialize`, `tools/list` (12 tools), `get_agent_quickstart`, `get_certified_benchmarks`, `estimate_hyperglove_plan`, `get_pricing_and_terms`, and `request_access` work with no API key.
+- **Unauthenticated discovery** — `initialize`, `tools/list` (13 tools), `get_agent_quickstart`, `get_certified_benchmarks`, `estimate_hyperglove_plan`, `get_pricing_and_terms`, and `request_access` work with no API key.
 - **Optional organization auth** — set `HG_ORG_TOKEN` to authenticate org-scoped PR verdict, onboarding, billing, and telemetry tools via RFC 6750 `Authorization: Bearer`.
 - **Official MCP Registry:** `ai.hyperglove/mcp`
 
@@ -16,11 +18,11 @@ Connects Claude Code, Cursor, Codex CLI, Windsurf, Cline, and any stdio MCP host
 - **Engineering Benchmarks & Case Studies:** [View certified benchmarks & methodology](https://hyperglove.ai/en/engineering/)
 - **GitHub Action & Offline Verifier:** [hyperglove/hyperglove-action](https://github.com/hyperglove/hyperglove-action) — zero-dependency GitHub Action for PR verdict checks, sticky comments, and offline webhook/billing receipt verification.
 
-## Glama MCP Server
+## Glama MCP Connector
 
-[![hyperglove/hyperglove-mcp-client MCP server](https://glama.ai/mcp/servers/hyperglove/hyperglove-mcp-client/badges/score.svg)](https://glama.ai/mcp/servers/hyperglove/hyperglove-mcp-client)
+[![Hyperglove MCP connector](https://glama.ai/mcp/connectors/ai.hyperglove/mcp/badges/score.svg)](https://glama.ai/mcp/connectors/ai.hyperglove/mcp)
 
-View the [Hyperglove MCP server on Glama](https://glama.ai/mcp/servers/hyperglove/hyperglove-mcp-client) to browse all 12 tools, inspect the server quality score, and test unauthenticated JSON-RPC requests online using Glama's MCP Inspector before installing.
+View the ownership-verified [Hyperglove MCP connector on Glama](https://glama.ai/mcp/connectors/ai.hyperglove/mcp) to browse all 13 tools, inspect the quality score, and test unauthenticated JSON-RPC requests online using Glama's MCP Inspector before installing.
 
 ## Quick Start
 
@@ -137,7 +139,7 @@ npx -y github:hyperglove/hyperglove-mcp-client --version
 npx -y github:hyperglove/hyperglove-mcp-client --help
 ```
 
-## Available Tools (12)
+## Available Tools (13)
 
 | Tool | Auth | Description |
 | :--- | :--- | :--- |
@@ -153,6 +155,7 @@ npx -y github:hyperglove/hyperglove-mcp-client --help
 | `get_telemetry_status` | Bearer token | Read optional GDPR queue telemetry consent status (default OFF), scope flags, and latest audit event. |
 | `request_telemetry_opt_in_url` | Bearer token | Request a one-time human confirmation portal URL for optional GDPR telemetry opt-in. |
 | `set_telemetry_opt_out` | Bearer token | Immediately revoke optional GDPR queue telemetry consent and optionally purge pending samples. |
+| `submit_agent_feedback` | Bearer token | Submit explicit user-requested product feedback, scorecard check-ins, or issue reports to Hyperglove. |
 
 ## Environment Variables
 

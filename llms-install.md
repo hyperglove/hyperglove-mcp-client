@@ -66,7 +66,7 @@ Add the `hyperglove` entry to Cline's MCP settings file (`cline_mcp_settings.jso
 
 ## Step 3: Verify the Installation
 
-1. Confirm Cline connects to the `hyperglove` server and lists **12 tools**.
+1. Confirm Cline connects to the `hyperglove` server and lists **13 tools**.
 2. Call `get_agent_quickstart` with `{ "agent_client": "generic", "detail": "compact" }` and confirm a valid JSON response is returned.
 3. If `HG_ORG_TOKEN` was configured, optionally call `get_onboarding_status` with `{ "include_connect_url": false }` to verify organization authentication.
 
