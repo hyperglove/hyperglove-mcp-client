@@ -75,7 +75,7 @@ function startMockServer(handler) {
 test("--version prints package version and exits 0", async () => {
   const res = await runCli({ args: ["--version"] });
   assert.equal(res.code, 0);
-  assert.equal(res.stdout.trim(), "@hyperglove/mcp 1.2.1");
+  assert.equal(res.stdout.trim(), "@hyperglove/mcp 1.3.0");
   assert.equal(res.stderr, "");
 });
 
@@ -133,7 +133,7 @@ test("initialize and tools/list proxy cleanly over loopback HTTP mock", async ()
 
     assert.equal(mock.requests.length, 2);
     assert.equal(mock.requests[0].headers["mcp-protocol-version"], "2025-03-26");
-    assert.equal(mock.requests[0].headers["user-agent"], "@hyperglove/mcp/1.2.1");
+    assert.equal(mock.requests[0].headers["user-agent"], "@hyperglove/mcp/1.3.0");
     assert.equal(mock.requests[0].headers.authorization, undefined);
   } finally {
     await mock.close();
@@ -308,7 +308,7 @@ test("upstream timeout returns -32000 Upstream error without hanging", async () 
 test("short CLI flags -v and -h print version/usage and exit 0", async () => {
   const ver = await runCli({ args: ["-v"] });
   assert.equal(ver.code, 0);
-  assert.equal(ver.stdout.trim(), "@hyperglove/mcp 1.2.1");
+  assert.equal(ver.stdout.trim(), "@hyperglove/mcp 1.3.0");
   assert.equal(ver.stderr, "");
 
   const help = await runCli({ args: ["-h"] });
@@ -433,5 +433,56 @@ test("example MCP JSON configs are valid and reference npx client and remote end
     }
 
     assert.doesNotMatch(raw, orgTokenRe);
+  }
+});
+
+test("README.md, llms-install.md, and package.json stay synced with all 19 v1.3.0 tools and security links", () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, "package.json"), "utf8"));
+  assert.equal(pkg.version, "1.3.0");
+  assert.equal(pkg.license, "MIT");
+
+  const readme = fs.readFileSync(path.join(ROOT_DIR, "README.md"), "utf8");
+  const llmsInstall = fs.readFileSync(path.join(ROOT_DIR, "llms-install.md"), "utf8");
+
+  const expected19Tools = [
+    "scan_security_graph",
+    "query_hgql",
+    "get_choke_points",
+    "scan_lateral_blast_radius",
+    "get_choke_point_fix",
+    "check_mcp_tool_poisoning",
+    "get_agent_quickstart",
+    "get_certified_benchmarks",
+    "estimate_hyperglove_plan",
+    "get_pricing_and_terms",
+    "request_access",
+    "get_onboarding_status",
+    "get_pr_verdict",
+    "subscribe_pr_verdicts",
+    "get_billing_usage",
+    "get_telemetry_status",
+    "request_telemetry_opt_in_url",
+    "set_telemetry_opt_out",
+    "submit_agent_feedback",
+  ];
+  assert.equal(expected19Tools.length, 19);
+
+  for (const toolName of expected19Tools) {
+    assert.ok(readme.includes(`\`${toolName}\``), `README.md missing tool: ${toolName}`);
+  }
+
+  for (const securityTool of expected19Tools.slice(0, 6)) {
+    assert.ok(llmsInstall.includes(securityTool), `llms-install.md missing security tool: ${securityTool}`);
+  }
+
+  for (const doc of [
+    ["README.md", readme],
+    ["llms-install.md", llmsInstall],
+  ]) {
+    const [name, text] = doc;
+    assert.ok(text.includes("19 tools") || text.includes("19 Tools") || text.includes("(19)"), `${name}: must document 19 tools`);
+    assert.doesNotMatch(text, /\b13 tools\b|\(13\)/i, `${name}: stale 13-tool reference found`);
+    assert.ok(text.includes("https://console.hyperglove.ai/security"), `${name}: missing live Security Console link`);
+    assert.ok(text.includes("https://console.hyperglove.ai/login?intent=eval"), `${name}: missing 14-day eval link`);
   }
 });

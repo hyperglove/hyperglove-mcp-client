@@ -61,7 +61,7 @@ jobs:
           console.log(`Scope check passed: ${files.length} files, bridge=${bridgeLines} lines, 0 deps`);
           '
 
-      - name: Zero-moat, zero-secret, and URL host allowlist guard
+      - name: Secret, private-path, and URL host allowlist guard
         run: |
           node <<'EOF'
           const fs = require("node:fs");
@@ -85,6 +85,7 @@ jobs:
             "raw.githubusercontent.com",
             "registry.npmjs.org",
             "modelcontextprotocol.io",
+            "registry.modelcontextprotocol.io",
             "static.modelcontextprotocol.io",
           ]);
           const urlRe = /https?:\/\/(?:[^\s"'`@\/]+@)?([A-Za-z0-9.-]+)/g;
@@ -113,7 +114,7 @@ jobs:
               }
             }
           }
-          console.log("Zero-moat, zero-secret & URL allowlist check passed.");
+          console.log("Secret, private-path & URL allowlist check passed.");
           EOF
 
       - name: Docker build and live stdio initialize + tools/list smoke test
@@ -129,6 +130,6 @@ jobs:
             if (lines.length !== 2) throw new Error(`Expected 2 JSON-RPC responses, got ${lines.length}`);
             if (!lines[0].result?.protocolVersion) throw new Error("Missing protocolVersion in initialize");
             const tools = lines[1].result?.tools || [];
-            if (tools.length < 10) throw new Error(`Expected >=10 tools, got ${tools.length}`);
+            if (tools.length < 19) throw new Error(`Expected >=19 tools, got ${tools.length}`);
             console.log(`Docker smoke passed: protocol=${lines[0].result.protocolVersion}, tools=${tools.length}`);
           '

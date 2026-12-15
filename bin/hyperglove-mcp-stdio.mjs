@@ -11,7 +11,7 @@
  */
 import readline from "node:readline";
 
-const PKG_VERSION = "1.2.1";
+const PKG_VERSION = "1.3.0";
 const DEFAULT_ENDPOINT = "https://mcp.hyperglove.ai/mcp";
 const DEFAULT_PROTOCOL = "2025-03-26";
 const DEFAULT_TIMEOUT_MS = 30_000;

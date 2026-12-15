@@ -1,7 +1,7 @@
 {
   "name": "@hyperglove/mcp",
-  "version": "1.2.1",
-  "description": "Zero-dependency MIT stdio-to-Streamable-HTTP MCP client bridge for Hyperglove (https://mcp.hyperglove.ai/mcp).",
+  "version": "1.3.0",
+  "description": "Zero-dependency MIT stdio-to-Streamable-HTTP MCP client bridge for Hyperglove — 19 tools for pre-merge GitHub PR verification, 12-plane code-to-prod security, lateral blast radius & MCP tool-poisoning defense (https://mcp.hyperglove.ai/mcp).",
   "type": "module",
   "license": "MIT",
   "bin": {
@@ -27,12 +27,17 @@
   "author": "SmoothRevenue LLC <support@hyperglove.ai> (https://hyperglove.ai)",
   "keywords": [
     "mcp",
+    "mcp-server",
     "model-context-protocol",
     "hyperglove",
+    "ai-security",
+    "appsec",
+    "pre-merge-verification",
+    "cursor",
+    "claude-code",
+    "coding-agents",
     "merge-queue",
     "ci",
-    "coding-agents",
-    "claude-code",
     "stdio",
     "streamable-http"
   ],
